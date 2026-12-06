@@ -57,6 +57,8 @@ void to()
         cout<<"________________________________"<<endl;
         cout<<"    THE CHOICE NOT AVAILABLE"<<endl;
         cout<<"________________________________"<<endl;
+        cout<<"Want to order again? (Click Y/y)"<<endl;
+        cin>>ulang;
     }
 
     cout<<"Jumlah Penumpang:            ";
