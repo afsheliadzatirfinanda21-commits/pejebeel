@@ -1,0 +1,41 @@
+
+name: Build C++ EXE
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Find C++ File
+        shell: pwsh
+        run: |
+          $source = Get-ChildItem -Path . -Filter *.cpp -File -Recurse |
+            Where-Object { $_.FullName -notmatch '\\.git\\|\\.github\\' } |
+            Select-Object -First 1
+
+          if (!$source) {
+            Write-Error "File C++ tidak ditemukan!"
+            exit 1
+          }
+
+          Write-Host "File ditemukan: $($source.FullName)"
+          "SOURCE_FILE=$($source.FullName)" >> $env:GITHUB_ENV
+
+      - name: Compile C++
+        shell: pwsh
+        run: |
+          g++ -std=c++17 "$env:SOURCE_FILE" -o program.exe -static -static-libgcc -static-libstdc++
+
+      - name: Upload EXE
+        uses: actions/upload-artifact@v4
+        with:
+          name: Program-EXE
+          path: program.exe
